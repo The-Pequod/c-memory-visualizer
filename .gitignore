@@ -141,3 +141,9 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+
+# test-workspace 로컬 설정 및 빌드 결과물 제외
+test-workspace/.vscode/
+test-workspace/**/*.exe
+test-workspace/**/*.out
+test-workspace/**/*.o
