@@ -19,7 +19,7 @@ export interface NormalizedVariable{
     /** 변수가 위치한 주소 */
     address: string;
 
-    /** 포인터 여부 flag */
+    /** 포인터 여부 플래그 */
     isPointer?: boolean;
 
     /** 포인터 또는 참조 타입일 때 가리키는 대상의 메모리 주소 */

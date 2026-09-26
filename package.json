@@ -13,10 +13,6 @@
   "main": "./dist/extension.js",
   "contributes": {
     "commands": [
-      {
-        "command": "c-memory-visualizer.helloWorld",
-        "title": "Hello World"
-      }
     ]
   },
   "scripts": {

@@ -1,17 +1,42 @@
 // The module 'vscode' contains the VS Code extensibility API
 // Import the module and reference it with the alias vscode in your code below
 import * as vscode from 'vscode';
+import { Normalizer } from './normalizer';
 
-// DAP 패킷 모니터링 tracker
+/**
+ * DAP 패킷 모니터링 tracker
+ */
 class MemoryTracker implements vscode.DebugAdapterTracker{
 
-	// editor -> adapter 방향 패킷 logging
-	onWillReceiveMessage(message: any): void {
-		console.log("[editor -> adapter]", message);
+	private readonly normalizer : Normalizer;
+
+	/** 패킷이 도착한 순서대로 순차 처리되도록 보장하는 비동기 작업 큐 (Promise 체인) */
+	private packetQueue: Promise<void> = Promise.resolve();
+
+	/**
+	 * @param session 모니터링 대상 디버그 세션
+	 */
+	constructor(session: vscode.DebugSession){
+		this.normalizer = new Normalizer(session);
 	}
-	// adapter -> editor 방향 패킷 logging
+ 
+	/**
+	 * 디버그 어댑터가 전송하는 DAP 패킷을 가로채 순차적으로 처리합니다.
+	 * @param message 디버거 어댑터로부터 수신한 원시 DAP 패킷
+	 */
 	onDidSendMessage(message: any): void{
-		console.log("[adapter -> editor]", message);
+
+		// 패킷 도착 순서대로 처리되도록 작업 대기열(Promise 체인) 뒤에 연결
+		this.packetQueue = this.packetQueue
+			.then(async () => {
+				// 패킷을 정규화/후처리 파이프라인에 전달하고 가공된 결과를 출력
+				const normalizedVariable = await this.normalizer.handlePacket(message);
+				console.log(normalizedVariable);
+			})
+			// 특정 패킷 처리가 실패해도 후속 패킷 대기열이 멈추지 않도록 예외 처리
+			.catch((error) => {
+				console.error("[Tracker] 패킷 처리 실패:", error);
+			});
 	}
 }
 
@@ -20,7 +45,7 @@ class MemoryTrackerFactory implements vscode.DebugAdapterTrackerFactory{
 
 	// memory tracker 생성 후 반환
 	createDebugAdapterTracker(session: vscode.DebugSession): vscode.ProviderResult<vscode.DebugAdapterTracker> {
-		return new MemoryTracker();
+		return new MemoryTracker(session);
 	}
 }
 
@@ -33,20 +58,8 @@ export function activate(context: vscode.ExtensionContext) {
 	// factory 등록(모든 debug types 대상)
 	const trackerDisposable = vscode.debug.registerDebugAdapterTrackerFactory('*', memory_tracker_factory)
 
-	// Use the console to output diagnostic information (console.log) and errors (console.error)
-	// This line of code will only be executed once when your extension is activated
-	console.log('Congratulations, your extension "c-memory-visualizer" is now active!');
-
-	// The command has been defined in the package.json file
-	// Now provide the implementation of the command with registerCommand
-	// The commandId parameter must match the command field in package.json
-	const disposable = vscode.commands.registerCommand('c-memory-visualizer.helloWorld', () => {
-		// The code you place here will be executed every time your command is executed
-		// Display a message box to the user
-		vscode.window.showInformationMessage('Hello World from C Memory Visualizer!');
-	});
-
-	context.subscriptions.push(disposable, trackerDisposable);
+	// 새로 실행된 테스트 창(확장 개발 호스트)이 닫히거나 리로드(Ctrl+R)될 때 트래커가 자동 해제되도록 등록
+	context.subscriptions.push(trackerDisposable);
 }
 
 // This method is called when your extension is deactivated
