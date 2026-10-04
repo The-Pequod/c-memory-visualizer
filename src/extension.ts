@@ -10,33 +10,26 @@ class MemoryTracker implements vscode.DebugAdapterTracker{
 
 	private readonly normalizer : Normalizer;
 
-	/** 패킷이 도착한 순서대로 순차 처리되도록 보장하는 비동기 작업 큐 (Promise 체인) */
-	private packetQueue: Promise<void> = Promise.resolve();
-
 	/**
 	 * @param session 모니터링 대상 디버그 세션
 	 */
 	constructor(session: vscode.DebugSession){
 		this.normalizer = new Normalizer(session);
 	}
- 
+	
 	/**
 	 * 디버그 어댑터가 전송하는 DAP 패킷을 가로채 순차적으로 처리합니다.
-	 * @param message 디버거 어댑터로부터 수신한 원시 DAP 패킷
+	 * @param message 디버그 어댑터로부터 수신한 원시 DAP 패킷
 	 */
 	onDidSendMessage(message: any): void{
 
-		// 패킷 도착 순서대로 처리되도록 작업 대기열(Promise 체인) 뒤에 연결
-		this.packetQueue = this.packetQueue
-			.then(async () => {
-				// 패킷을 정규화/후처리 파이프라인에 전달하고 가공된 결과를 출력
-				const normalizedVariable = await this.normalizer.handlePacket(message);
-				console.log(normalizedVariable);
-			})
-			// 특정 패킷 처리가 실패해도 후속 패킷 대기열이 멈추지 않도록 예외 처리
-			.catch((error) => {
-				console.error("[Tracker] 패킷 처리 실패:", error);
-			});
+    	if (message.type !== "event" || message.event !== "stopped") {
+        	return;
+    	}
+
+    	this.normalizer.handlePacket(message).catch((error) => {
+        	console.error("[Tracker] 정지 시점 처리 실패:", error);
+    	});
 	}
 }
 
