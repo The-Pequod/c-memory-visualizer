@@ -2,6 +2,8 @@
 
 #include <stdio.h>
 
+int test = 1;
+
 int main(void)
 {
     int num = 7;

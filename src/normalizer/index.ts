@@ -55,10 +55,12 @@ export class Normalizer{
      * @param rawPacket 원시 DAP 패킷
      * @returns 후처리가 완료된 최종 변수 정보
      */
-    public async handlePacket(rawPacket: any): Promise<NormalizedVariable>{
+    public async handlePacket(rawPacket: any): Promise<void>{
 
         const normalizedVariable = await this.handler.normalize(rawPacket, this.session);
 
-        return this.postProcessor.process(normalizedVariable);
+        const finalVariable = this.postProcessor.process(normalizedVariable);
+
+        console.log(JSON.stringify(finalVariable, null, 2));
     }
 }
