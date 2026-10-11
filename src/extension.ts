@@ -2,6 +2,7 @@
 // Import the module and reference it with the alias vscode in your code below
 import * as vscode from 'vscode';
 import { Normalizer } from './normalizer';
+import { WebviewTest } from './webview'; // 추가된 코드
 
 /**
  * DAP 패킷 모니터링 tracker
@@ -14,7 +15,7 @@ class MemoryTracker implements vscode.DebugAdapterTracker{
 	private packetQueue: Promise<void> = Promise.resolve();
 
 	/**
-	 * @param session 모니터링 대상 디버그 세션
+	 * @param session 모니터링 대상 디버그 세션	
 	 */
 	constructor(session: vscode.DebugSession){
 		this.normalizer = new Normalizer(session);
@@ -60,6 +61,17 @@ export function activate(context: vscode.ExtensionContext) {
 
 	// 새로 실행된 테스트 창(확장 개발 호스트)이 닫히거나 리로드(Ctrl+R)될 때 트래커가 자동 해제되도록 등록
 	context.subscriptions.push(trackerDisposable);
+
+	// Webview 테스트 명령어 등록 추가 
+    const webviewCommand =
+        vscode.commands.registerCommand(
+            'memoryVisualizer.testWebview', // package.json command와 동일
+            () => { // 사용자가 명령어를 실행했을 때 아래 함수 호출
+                WebviewTest.create(context);
+            }
+        );
+
+    context.subscriptions.push(webviewCommand); // registerCommand가 반환한 등록 객체를 확장 프로그램의 context.subscriptions에 추가
 }
 
 // This method is called when your extension is deactivated
