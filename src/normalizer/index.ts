@@ -4,8 +4,8 @@ import { CpptoolsPacketHandler } from "./handlers/cpptools-handler";
 import { LldbPacketHandler } from "./handlers/lldb-handler";
 import { LldbDapPacketHandler } from "./handlers/lldb-dap-handler";
 import { PostProcessor } from "./post-processor";
-import { NormalizedVariable } from "./normalized-variable";
-
+import { MemorySnapshot } from "./memory-snapshot";
+import type { DebugProtocol } from "@vscode/debugprotocol";
 /**
  * 디버거 세션에 맞는 핸들러를 생성하고
  * 수신된 DAP 패킷을 정규화 및 후처리 파이프라인으로 전달하는 클래스
@@ -19,9 +19,9 @@ export class Normalizer{
     /**
      * @param session 모니터링 대상 디버그 세션
      */
-    constructor(session: vscode.DebugSession){
+    constructor(session: vscode.DebugSession, helperExePath: string){
         this.session = session;
-        this.handler = this.createHandler(session.type);
+        this.handler = this.createHandler(session.type, helperExePath);
         this.postProcessor = new PostProcessor();
     }
     
@@ -31,19 +31,19 @@ export class Normalizer{
      * @returns 해당 디버그 어댑터 전용 패킷 핸들러 객체
      * @throws 지원하지 않는 디버그 어댑터일 경우 에러 발생
      */
-    private createHandler(sessionType: string): DAPPacketHandler{
+    private createHandler(sessionType: string, helperExePath: string): DAPPacketHandler{
 
         switch (sessionType){
 
             case "cppdbg":
             case "cppvsdbg":
-                return new CpptoolsPacketHandler();
+                return new CpptoolsPacketHandler(helperExePath);
 
             case "lldb":
-                return new LldbPacketHandler();
+                return new LldbPacketHandler(helperExePath);
 
             case "lldb-dap":
-                return new LldbDapPacketHandler();
+                return new LldbDapPacketHandler(helperExePath);
 
             default:
                 throw new Error(`지원하지 않는 디버거 세션 타입: ${sessionType}`);
@@ -59,8 +59,8 @@ export class Normalizer{
 
         const normalizedVariable = await this.handler.normalize(rawPacket, this.session);
 
-        const finalVariable = this.postProcessor.process(normalizedVariable);
+        //const finalVariable = this.postProcessor.process(normalizedVariable);
 
-        console.log(JSON.stringify(finalVariable, null, 2));
+        //console.log(JSON.stringify(finalVariable, null, 2));
     }
 }

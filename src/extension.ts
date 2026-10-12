@@ -13,8 +13,8 @@ class MemoryTracker implements vscode.DebugAdapterTracker{
 	/**
 	 * @param session 모니터링 대상 디버그 세션
 	 */
-	constructor(session: vscode.DebugSession){
-		this.normalizer = new Normalizer(session);
+	constructor(session: vscode.DebugSession, helperExePath: string){
+		this.normalizer = new Normalizer(session, helperExePath);
 	}
 	
 	/**
@@ -36,9 +36,16 @@ class MemoryTracker implements vscode.DebugAdapterTracker{
 // memory tracker 공급을 담당하는 factory 
 class MemoryTrackerFactory implements vscode.DebugAdapterTrackerFactory{
 
+	//
+	private readonly helperExePath: string;
+	
+	constructor(helperExePath: string){
+		this.helperExePath = helperExePath;
+	}
+
 	// memory tracker 생성 후 반환
 	createDebugAdapterTracker(session: vscode.DebugSession): vscode.ProviderResult<vscode.DebugAdapterTracker> {
-		return new MemoryTracker(session);
+		return new MemoryTracker(session, this.helperExePath);
 	}
 }
 
@@ -46,10 +53,14 @@ class MemoryTrackerFactory implements vscode.DebugAdapterTrackerFactory{
 // Your extension is activated the very first time the command is executed
 export function activate(context: vscode.ExtensionContext) {
 
+	//
+	const helperExePath = context.asAbsolutePath("src/os/windows-stack-query.exe");
+	
 	// memory tracker를 공급할 factory 생성
-	const memory_tracker_factory = new MemoryTrackerFactory();
+	const memory_tracker_factory = new MemoryTrackerFactory(helperExePath);
+	
 	// factory 등록(모든 debug types 대상)
-	const trackerDisposable = vscode.debug.registerDebugAdapterTrackerFactory('*', memory_tracker_factory)
+	const trackerDisposable = vscode.debug.registerDebugAdapterTrackerFactory('*', memory_tracker_factory);
 
 	// 새로 실행된 테스트 창(확장 개발 호스트)이 닫히거나 리로드(Ctrl+R)될 때 트래커가 자동 해제되도록 등록
 	context.subscriptions.push(trackerDisposable);

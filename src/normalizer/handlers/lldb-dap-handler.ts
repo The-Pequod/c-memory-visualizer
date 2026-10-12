@@ -1,5 +1,5 @@
 
-import { NormalizedVariable } from "../normalized-variable";
+import { MemorySnapshot } from "../memory-snapshot";
 import { DAPPacketHandler } from "./handler-interface";
 
 /**
@@ -7,13 +7,9 @@ import { DAPPacketHandler } from "./handler-interface";
  */
 
 export class LldbDapPacketHandler implements DAPPacketHandler{
-    public async normalize(rawPacket: any, session?: any): Promise<NormalizedVariable> {
-        return {
-            name: "num_lldb_dap",
-            type: "int",
-            byteSize: 4,
-            value: "3",
-            address: "0x03"
-        };
+    
+    constructor(private readonly helperExePath: string){}
+    
+    public async normalize(rawPacket: any, session?: any): Promise<void> {
     }
 }
