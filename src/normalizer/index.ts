@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { DAPPacketHandler } from "./handlers/handler-interface";
 import { CpptoolsPacketHandler } from "./handlers/cpptools-handler";
-import { LldbPacketHandler } from "./handlers/lldb-handler";
+import { LldbPacketHandler } from "./handlers/lldb/lldb-handler";
 import { LldbDapPacketHandler } from "./handlers/lldb-dap-handler";
 import { PostProcessor } from "./post-processor";
 import { MemorySnapshot } from "./memory-snapshot";
@@ -37,13 +37,13 @@ export class Normalizer{
 
             case "cppdbg":
             case "cppvsdbg":
-                return new CpptoolsPacketHandler(helperExePath);
+                return new CpptoolsPacketHandler(this.session, helperExePath);
 
             case "lldb":
-                return new LldbPacketHandler(helperExePath);
+                return new LldbPacketHandler(this.session, helperExePath);
 
             case "lldb-dap":
-                return new LldbDapPacketHandler(helperExePath);
+                return new LldbDapPacketHandler(this.session,helperExePath);
 
             default:
                 throw new Error(`지원하지 않는 디버거 세션 타입: ${sessionType}`);
@@ -57,10 +57,10 @@ export class Normalizer{
      */
     public async handlePacket(rawPacket: any): Promise<void>{
 
-        const normalizedVariable = await this.handler.normalize(rawPacket, this.session);
+        const memorySnapshot = await this.handler.normalize(rawPacket);
 
-        //const finalVariable = this.postProcessor.process(normalizedVariable);
+        //const finalMemorySnapshot = this.postProcessor.process(memorySnapshot);
 
-        //console.log(JSON.stringify(finalVariable, null, 2));
+        //visualize(finalMemorySnapshot);
     }
 }

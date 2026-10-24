@@ -13,6 +13,6 @@ export interface DAPPacketHandler{
      * @param session 능동 조회를 위한 디버그 세션
      * @returns 공통 규격으로 정규화된 변수 정보
      */
-    normalize(rawPacket: any, session?: any): Promise<void>;
+    normalize(rawPacket: any): Promise<void>;
 }
 

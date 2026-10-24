@@ -2,11 +2,51 @@
 // Import the module and reference it with the alias vscode in your code below
 import * as vscode from 'vscode';
 import { Normalizer } from './normalizer';
+import { lldbHeapTrackerProvider } from './normalizer/handlers/lldb/heap-tracker-provider';
 
-/**
- * DAP 패킷 모니터링 tracker
- */
-class MemoryTracker implements vscode.DebugAdapterTracker{
+
+// This method is called when your extension is activated
+// Your extension is activated the very first time the command is executed
+export function activate(context: vscode.ExtensionContext) {
+	
+	// register HeapTrackerProvider when lldb
+	const provider = new lldbHeapTrackerProvider(context);
+	const providerDisposable = vscode.debug.registerDebugConfigurationProvider("lldb", provider);
+	
+	// .exe location for stack query 
+	const helperExePath = context.asAbsolutePath("src/os/windows-stack-query.exe");
+
+	// tracker를 공급할 factory 생성
+	const memory_tracker_factory = new DapStoppedEventTrackerFactory(helperExePath);
+	const trackerDisposable = vscode.debug.registerDebugAdapterTrackerFactory('*', memory_tracker_factory);
+
+	// 새로 실행된 테스트 창(확장 개발 호스트)이 닫히거나 리로드(Ctrl+R)될 때 트래커가 자동 해제되도록 등록
+	context.subscriptions.push(trackerDisposable, providerDisposable);
+}
+
+
+// This method is called when your extension is deactivated
+export function deactivate() {}
+
+
+// tracker 공급을 담당하는 factory 
+class DapStoppedEventTrackerFactory implements vscode.DebugAdapterTrackerFactory{
+
+	//
+	private readonly helperExePath: string;
+	
+	constructor(helperExePath: string){
+		this.helperExePath = helperExePath;
+	}
+
+	createDebugAdapterTracker(session: vscode.DebugSession): vscode.ProviderResult<vscode.DebugAdapterTracker> {
+		return new DapStoppedEventTracker(session, this.helperExePath);
+	}
+}
+
+
+// DAP 패킷 tracker
+class DapStoppedEventTracker implements vscode.DebugAdapterTracker{
 
 	private readonly normalizer : Normalizer;
 
@@ -26,45 +66,9 @@ class MemoryTracker implements vscode.DebugAdapterTracker{
     	if (message.type !== "event" || message.event !== "stopped") {
         	return;
     	}
-
+		
     	this.normalizer.handlePacket(message).catch((error) => {
         	console.error("[Tracker] 정지 시점 처리 실패:", error);
     	});
 	}
 }
-
-// memory tracker 공급을 담당하는 factory 
-class MemoryTrackerFactory implements vscode.DebugAdapterTrackerFactory{
-
-	//
-	private readonly helperExePath: string;
-	
-	constructor(helperExePath: string){
-		this.helperExePath = helperExePath;
-	}
-
-	// memory tracker 생성 후 반환
-	createDebugAdapterTracker(session: vscode.DebugSession): vscode.ProviderResult<vscode.DebugAdapterTracker> {
-		return new MemoryTracker(session, this.helperExePath);
-	}
-}
-
-// This method is called when your extension is activated
-// Your extension is activated the very first time the command is executed
-export function activate(context: vscode.ExtensionContext) {
-
-	//
-	const helperExePath = context.asAbsolutePath("src/os/windows-stack-query.exe");
-	
-	// memory tracker를 공급할 factory 생성
-	const memory_tracker_factory = new MemoryTrackerFactory(helperExePath);
-	
-	// factory 등록(모든 debug types 대상)
-	const trackerDisposable = vscode.debug.registerDebugAdapterTrackerFactory('*', memory_tracker_factory);
-
-	// 새로 실행된 테스트 창(확장 개발 호스트)이 닫히거나 리로드(Ctrl+R)될 때 트래커가 자동 해제되도록 등록
-	context.subscriptions.push(trackerDisposable);
-}
-
-// This method is called when your extension is deactivated
-export function deactivate() {}

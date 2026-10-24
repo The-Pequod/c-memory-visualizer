@@ -10,7 +10,7 @@ export class PostProcessor{
      * @param variable 1차 정규화된 변수 정보
      * @returns 시각화에 사용될 최종 정규화된 변수 정보
      */
-    public process(variable: MemorySnapshot): MemorySnapshot{
-        return variable;
+    public process(snapshot: MemorySnapshot): MemorySnapshot{
+        return snapshot;
     }
 }

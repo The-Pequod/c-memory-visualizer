@@ -1,52 +1,88 @@
-// test code
-
-#include <stdio.h>
 #include <stdlib.h>
 
-int test = 1;
-char buffer[1024 * 1024] ={1};
-const char *ptr = "hello";
-const int limit = 100;
+int shared = 100;
 static int count = 30;
 
-void foo(void)
-{
-    static int count = 20;
-    int localnum = 2;
-    printf("localnum: %d\n", localnum);
+typedef struct Item {
+    int id;
+    int *link;
+} Item;
 
-    // 이 줄에 중단점
-    printf("foo: count=%d, address=%p, test=%d\n",
-           count, (void*)&count, test);
+static int file_count(void)
+{
+    return count;
 }
 
-void printFileCount(void)
+static void checkpoint(int stage)
 {
-    printf("file count=%d, address=%p\n", count, (void*)&count);
+    static int count = 20;
+    volatile int marker = stage + count; // 이 줄에 중단점
+    (void)marker;
 }
 
 int main(void)
 {
     static int count = 10;
-    int localnum = 1;
-    int* localPtr = NULL;
-    int *heapPtr = malloc(1024 * 1024);
+    int shared = 200;
+    int fileCount = file_count();
+    int matrix[2][3] = {{1, 2, 3}, {4, 5, 6}};
 
-    if(heapPtr == NULL) return 1;
+    int *numbers = malloc(3 * sizeof *numbers);
+    void *raw = malloc(16);
+    int *zeros = calloc(4, sizeof *zeros);
 
-    heapPtr[0] = 42;
-    heapPtr[1] = 43;
-    heapPtr[2] = 44;
-    heapPtr[10] = 52;
+    if (!numbers || !raw || !zeros) {
+        free(numbers);
+        free(raw);
+        free(zeros);
+        return 1;
+    }
 
-    printf("count in main: %p\n", &count);
-    printf("heapPtr 자체 주소: %p\n", (void *)&heapPtr);
-    printf("힙 대상 주소: %p\n", (void *)heapPtr);
-    foo();
-    printFileCount();
-    printf("main: count=%d, address=%p, test=%d\n",
-           count, (void*)&count, test);
-    
-    free(heapPtr);
+    numbers[0] = 10;
+    numbers[1] = 20;
+    numbers[2] = 30;
+
+    void *alias = numbers;
+    Item item = {1, numbers};
+    Item items[2] = {{2, &shared}, {3, numbers}};
+    int *links[2] = {&shared, numbers};
+
+    checkpoint(1);
+
+    int *grown = realloc(numbers, 6 * sizeof *numbers);
+    if (!grown) {
+        free(numbers);
+        free(raw);
+        free(zeros);
+        return 1;
+    }
+
+    numbers = grown;
+    numbers[3] = 40;
+    numbers[4] = 50;
+    numbers[5] = 60;
+
+    // realloc으로 주소가 바뀌었을 수 있으므로 연결 갱신
+    alias = numbers;
+    item.link = numbers;
+    items[1].link = numbers;
+    links[1] = numbers;
+    checkpoint(2);
+
+    free(raw);
+    raw = NULL;
+    checkpoint(3);
+
+    free(numbers);
+    free(zeros);
+    numbers = NULL;
+    zeros = NULL;
+    grown = NULL;
+    alias = NULL;
+    item.link = NULL;
+    items[1].link = NULL;
+    links[1] = NULL;
+    checkpoint(4);
+
     return 0;
 }

@@ -7,7 +7,7 @@ export interface MemorySnapshot{
     threads: ThreadSnapshot[];
     statics: StaticSnapshot;
     globals: GlobalSnapshot;
-    heapBlocks: HeapBlockSnapshot[]; 
+    heapBlockSnapshots: HeapBlockSnapshot[]; 
 }
 
 //
@@ -35,33 +35,36 @@ export interface FrameSnapshot{
 
 //
 export interface VariableSnapshot{
-    
-    //
-    scopeName: string;
 
     /** 변수 이름 */
-    name: string;
+    name?: string;
 
     /** 변수 타입(ex: int, int*) */
-    type: string | undefined;
+    type?: string | undefined;
 
     /** 변수 크기(byte) */
-    byteSize: number;
+    byteSize?: number;
 
     /** 변수가 갖고 있는 값 */
     value: string | undefined;
 
     /** 변수가 위치한 주소 */
-    address: string | undefined;
+    address?: string | undefined;
 
     /** 포인터 또는 참조 타입일 때 가리키는 대상의 메모리 주소 */
-    targetAddress: string | undefined;
+    targetAddress?: string | undefined;
 
     //
-    targetValue: string | undefined;
+    targetValue?: string | undefined;
     
     /** 위치한 메모리 영역(미확인 시 'unknown') */
-    memoryRegion: 'stack' | 'data' | 'rdata' | 'unknown';
+    memoryRegion?: 'stack' | 'data' | 'rdata' | 'unknown';
+
+    /** 구조체일 경우 member 정보 */
+    members?: VariableSnapshot[];
+
+    /** 배열일 경우 element 정보 */
+    elements?: VariableSnapshot[];
 }
 
 //
@@ -70,10 +73,4 @@ export interface HeapBlockSnapshot{
     address: string;
     // 할당된 블록 전체 크기
     byteSize: number;
-    // 할당된 블록 원소 타입
-    type: string | undefined;
-    // 원소 타입 크기
-    elementByteSize: number | undefined;
-    // 할당된 블록 시작 주소부터 크기만큼 읽은 원시 바이트
-    bytes: number[] | undefined;
 }

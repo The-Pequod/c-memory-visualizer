@@ -1,4 +1,5 @@
 
+import { DebugSession } from "vscode";
 import { MemorySnapshot } from "../memory-snapshot";
 import { DAPPacketHandler } from "./handler-interface";
 
@@ -8,9 +9,26 @@ import { DAPPacketHandler } from "./handler-interface";
 
 export class CpptoolsPacketHandler implements DAPPacketHandler{
     
-    constructor(private readonly helperExePath: string){}
+    private readonly session: DebugSession;
+    private readonly helperExePath: string;
+    
+    constructor(session: DebugSession, helperExePath: string){
+        this.session = session;
+        this.helperExePath = helperExePath;
+    }
 
-    public async normalize(rawPacket: any, session?: any): Promise<void> {
-       
+    public async normalize(rawPacket: any): Promise<void> {
+        
+        const snapshot: MemorySnapshot = {
+            threads: [{
+                threadId: rawPacket.body.threadId,
+                frames: [],
+            }],
+            statics: {variables: []},
+            globals: {variables: []},
+            heapBlockSnapshots: []
+        };      
+
+        return; 
     }
 }
