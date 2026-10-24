@@ -1,5 +1,5 @@
-
-import { NormalizedVariable } from "../normalized-variable";
+import { DebugSession } from "vscode";
+import { MemorySnapshot } from "../memory-snapshot";
 import { DAPPacketHandler } from "./handler-interface";
 
 /**
@@ -7,13 +7,27 @@ import { DAPPacketHandler } from "./handler-interface";
  */
 
 export class LldbDapPacketHandler implements DAPPacketHandler{
-    public async normalize(rawPacket: any, session?: any): Promise<NormalizedVariable> {
-        return {
-            name: "num_lldb_dap",
-            type: "int",
-            byteSize: 4,
-            value: "3",
-            address: "0x03"
+    
+    private readonly session: DebugSession;
+    private readonly helperExePath: string;
+    
+    constructor(session: DebugSession, helperExePath: string){
+        this.session = session;
+        this.helperExePath = helperExePath;
+    }
+    
+    public async collectSnapshot(rawPacket: any): Promise<MemorySnapshot> {
+        
+        const snapshot: MemorySnapshot = {
+            threads: [{
+                threadId: rawPacket.body.threadId,
+                frames: [],
+            }],
+            statics: {variables: []},
+            globals: {variables: []},
+            heapBlockSnapshots: []
         };
+
+        return snapshot;
     }
 }

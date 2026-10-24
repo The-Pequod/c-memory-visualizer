@@ -7,7 +7,8 @@
             "label": "watch",
             "dependsOn": [
                 "npm: watch:tsc",
-                "npm: watch:esbuild"
+                "npm: watch:esbuild",
+                "npm: build:windows-stack-query"
             ],
             "presentation": {
                 "reveal": "never"
@@ -59,6 +60,12 @@
 				"npm: watch-tests"
 			],
 			"problemMatcher": []
-		}
+		},
+        {
+            "type": "npm",
+            "script": "build:windows-stack-query",
+            "label": "npm: build:windows-stack-query",
+            "problemMatcher": "$gcc"
+        }
 	]
 }
