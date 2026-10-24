@@ -67,7 +67,7 @@ class DapStoppedEventTracker implements vscode.DebugAdapterTracker{
         	return;
     	}
 		
-    	this.normalizer.handlePacket(message).catch((error) => {
+    	this.normalizer.handlerStoppedEvent(message).catch((error) => {
         	console.error("[Tracker] 정지 시점 처리 실패:", error);
     	});
 	}

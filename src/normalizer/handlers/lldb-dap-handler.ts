@@ -16,7 +16,7 @@ export class LldbDapPacketHandler implements DAPPacketHandler{
         this.helperExePath = helperExePath;
     }
     
-    public async normalize(rawPacket: any): Promise<void> {
+    public async collectSnapshot(rawPacket: any): Promise<MemorySnapshot> {
         
         const snapshot: MemorySnapshot = {
             threads: [{
@@ -28,6 +28,6 @@ export class LldbDapPacketHandler implements DAPPacketHandler{
             heapBlockSnapshots: []
         };
 
-        return;
+        return snapshot;
     }
 }

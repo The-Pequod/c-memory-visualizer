@@ -18,7 +18,7 @@ export class LldbPacketHandler implements DAPPacketHandler{
         this.helperExePath = helperExePath;
     }
 
-    public async normalize(rawPacket: any): Promise<void> {
+    public async collectSnapshot(rawPacket: any): Promise<MemorySnapshot> {
         
         // create MemorySnapshot
         const snapshot: MemorySnapshot = {
@@ -188,7 +188,8 @@ export class LldbPacketHandler implements DAPPacketHandler{
             }
         }
         snapshot.heapBlockSnapshots = await createHeapSnapshots(this.session, topFrameId);
-        console.log(JSON.stringify(snapshot, null, 2));
+        
+        return snapshot;
     }
 }
 

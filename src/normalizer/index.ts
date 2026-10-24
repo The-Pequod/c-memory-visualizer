@@ -55,12 +55,13 @@ export class Normalizer{
      * @param rawPacket 원시 DAP 패킷
      * @returns 후처리가 완료된 최종 변수 정보
      */
-    public async handlePacket(rawPacket: any): Promise<void>{
+    public async handlerStoppedEvent(rawPacket: any): Promise<void>{
 
-        const memorySnapshot = await this.handler.normalize(rawPacket);
+        const memorySnapshot: MemorySnapshot = await this.handler.collectSnapshot(rawPacket);
 
-        //const finalMemorySnapshot = this.postProcessor.process(memorySnapshot);
+        const finalMemorySnapshot: MemorySnapshot = this.postProcessor.process(memorySnapshot);
 
+        console.log(JSON.stringify(finalMemorySnapshot, null, 2));
         //visualize(finalMemorySnapshot);
     }
 }
