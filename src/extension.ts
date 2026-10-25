@@ -2,7 +2,7 @@
 // Import the module and reference it with the alias vscode in your code below
 import * as vscode from 'vscode';
 import { Normalizer } from './normalizer';
-import { lldbHeapTrackerProvider } from './normalizer/handlers/lldb/heap-tracker-provider';
+import { LldbConfigProvider } from './normalizer/handlers/lldb/lldb-config-provider';
 
 
 // This method is called when your extension is activated
@@ -10,7 +10,7 @@ import { lldbHeapTrackerProvider } from './normalizer/handlers/lldb/heap-tracker
 export function activate(context: vscode.ExtensionContext) {
 	
 	// register HeapTrackerProvider when lldb
-	const provider = new lldbHeapTrackerProvider(context);
+	const provider = new LldbConfigProvider(context);
 	const providerDisposable = vscode.debug.registerDebugConfigurationProvider("lldb", provider);
 	
 	// .exe location for stack query 
