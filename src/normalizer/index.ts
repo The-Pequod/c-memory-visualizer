@@ -2,10 +2,10 @@ import * as vscode from 'vscode';
 import { DAPPacketHandler } from "./handlers/handler-interface";
 import { CpptoolsPacketHandler } from "./handlers/cpptools-handler";
 import { LldbPacketHandler } from "./handlers/lldb/lldb-handler";
-import { LldbDapPacketHandler } from "./handlers/lldb-dap-handler";
+import { LldbDapPacketHandler } from "./handlers/lldb-dap/lldb-dap-handler";
 import { PostProcessor } from "./post-processor";
 import { MemorySnapshot } from "./memory-snapshot";
-import type { DebugProtocol } from "@vscode/debugprotocol";
+
 /**
  * 디버거 세션에 맞는 핸들러를 생성하고
  * 수신된 DAP 패킷을 정규화 및 후처리 파이프라인으로 전달하는 클래스

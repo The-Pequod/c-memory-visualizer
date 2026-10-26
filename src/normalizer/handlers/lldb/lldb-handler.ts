@@ -78,68 +78,14 @@ export class LldbPacketHandler implements DAPPacketHandler{
             const variableResponse: DebugProtocol.EvaluateResponse["body"] =
                 await this.session.customRequest("evaluate", {
                     expression: `/py __import__('json').dumps(
-                        (lambda func: [
-                            {
-                                **func(func, v, False),
-                                "memoryRegion": (
-                                    "stack"
-                                    if ${bounds.stackLow} <= v.GetLoadAddress() < ${bounds.stackHigh}
-                                    else "data"
-                                    if ${bounds.dataLow} <= v.GetLoadAddress() < ${bounds.dataHigh}
-                                    else "rdata"
-                                    if ${bounds.rdataLow} <= v.GetLoadAddress() < ${bounds.rdataHigh}
-                                    else "unknown"
-                                )
-                            }
-                            for v in lldb.frame.GetVariables(True, True, True, True)
-                        ])(
-                            lambda collect, sb_value, is_array_element: {
-                                **(
-                                    {
-                                        "name": sb_value.GetName(),
-                                        "type": sb_value.GetTypeName(),
-                                        "byteSize": sb_value.GetByteSize(),
-                                        "address": hex(sb_value.GetLoadAddress()),
-                                        "valueType": sb_value.GetValueType(),
-                                    }
-                                    if not is_array_element
-                                    else {}      
-                                ),
-                                "value": sb_value.GetValue(),
-                                **(
-                                    {
-                                        "targetAddress": sb_value.GetValue(),
-                                        "targetValue": (
-                                            sb_value.GetSummary()
-                                            or sb_value.Dereference().GetValue()
-                                            or sb_value.Dereference().GetSummary()
-                                        )
-                                    }
-                                    if sb_value.GetType().IsPointerType()
-                                    else {}
-                                ),
-                                **(
-                                    {
-                                        "members": [
-                                            collect(collect, member, False)
-                                            for member in sb_value
-                                        ]
-                                    }
-                                    if sb_value.GetType().GetCanonicalType().GetTypeClass() == lldb.eTypeClassStruct
-                                    else {}
-                                ),
-                                **(  
-                                    {
-                                        "elements": [
-                                            collect(collect, element, True)
-                                            for element in sb_value
-                                        ]
-                                    }
-                                    if sb_value.GetType().IsArrayType()
-                                    else {}    
-                                )
-                            }
-                        )
+                        var_snapshot.collect_variables({
+                            "stackLow": ${bounds.stackLow},
+                            "stackHigh": ${bounds.stackHigh},
+                            "dataLow": ${bounds.dataLow},
+                            "dataHigh": ${bounds.dataHigh},
+                            "rdataLow": ${bounds.rdataLow},
+                            "rdataHigh": ${bounds.rdataHigh}
+                        })
                     )`,
                     frameId: frame.id
                 });
@@ -188,7 +134,6 @@ export class LldbPacketHandler implements DAPPacketHandler{
             }
         }
         snapshot.heapBlockSnapshots = await createHeapSnapshots(this.session, topFrameId);
-        
         return snapshot;
     }
 }

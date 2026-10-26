@@ -2,17 +2,21 @@
 // Import the module and reference it with the alias vscode in your code below
 import * as vscode from 'vscode';
 import { Normalizer } from './normalizer';
-import { lldbHeapTrackerProvider } from './normalizer/handlers/lldb/heap-tracker-provider';
-
+import { LldbConfigProvider } from './normalizer/handlers/lldb/lldb-config-provider';
+import { LldbDapConfigProvider } from './normalizer/handlers/lldb-dap/lldb-dap-config-provider';
 
 // This method is called when your extension is activated
 // Your extension is activated the very first time the command is executed
 export function activate(context: vscode.ExtensionContext) {
 	
-	// register HeapTrackerProvider when lldb
-	const provider = new lldbHeapTrackerProvider(context);
-	const providerDisposable = vscode.debug.registerDebugConfigurationProvider("lldb", provider);
+	// register LldbConfigProvider when lldb
+	const lldb_provider = new LldbConfigProvider(context);
+	const lldb_providerDisposable = vscode.debug.registerDebugConfigurationProvider("lldb", lldb_provider);
 	
+	// register LldbConfigProvider when lldb
+	const lldb_dap_provider = new LldbDapConfigProvider(context);
+	const lldb_dap_providerDisposable = vscode.debug.registerDebugConfigurationProvider("lldb-dap", lldb_dap_provider);
+
 	// .exe location for stack query 
 	const helperExePath = context.asAbsolutePath("src/os/windows-stack-query.exe");
 
@@ -21,7 +25,7 @@ export function activate(context: vscode.ExtensionContext) {
 	const trackerDisposable = vscode.debug.registerDebugAdapterTrackerFactory('*', memory_tracker_factory);
 
 	// 새로 실행된 테스트 창(확장 개발 호스트)이 닫히거나 리로드(Ctrl+R)될 때 트래커가 자동 해제되도록 등록
-	context.subscriptions.push(trackerDisposable, providerDisposable);
+	context.subscriptions.push(trackerDisposable, lldb_providerDisposable, lldb_dap_providerDisposable);
 }
 
 

@@ -1,88 +1,80 @@
+#include <stdio.h>
 #include <stdlib.h>
 
-int shared = 100;
-static int count = 30;
+int school_year = 2026;
+static int passing_score = 60;
 
-typedef struct Item {
-    int id;
-    int *link;
-} Item;
+typedef struct Student {
+    const char *name;
+    int *scores;
+    int score_count;
+} Student;
 
-static int file_count(void)
+static void print_student(const Student *student)
 {
-    return count;
-}
+    static int report_count = 0;
+    int total = 0;
 
-static void checkpoint(int stage)
-{
-    static int count = 20;
-    volatile int marker = stage + count; // 이 줄에 중단점
-    (void)marker;
+    for (int i = 0; i < student->score_count; i++) {
+        total += student->scores[i];
+    }
+
+    double average = (double)total / student->score_count;
+    report_count++;
+
+    printf("[%d / report %d] %s: %.1f (%s)\n",
+           school_year, report_count, student->name, average,
+           average >= passing_score ? "PASS" : "FAIL");
 }
 
 int main(void)
 {
-    static int count = 10;
-    int shared = 200;
-    int fileCount = file_count();
-    int matrix[2][3] = {{1, 2, 3}, {4, 5, 6}};
+    int initial_scores[2][3] = {{80, 90, 70}, {50, 60, 70}};
+    Student students[2] = {{"Kim", NULL, 3}, {"Lee", NULL, 3}};
 
-    int *numbers = malloc(3 * sizeof *numbers);
-    void *raw = malloc(16);
-    int *zeros = calloc(4, sizeof *zeros);
+    students[0].scores = malloc(3 * sizeof(int));
+    students[1].scores = calloc(3, sizeof(int));
 
-    if (!numbers || !raw || !zeros) {
-        free(numbers);
-        free(raw);
-        free(zeros);
+    if (!students[0].scores || !students[1].scores) {
+        free(students[0].scores);
+        free(students[1].scores);
         return 1;
     }
 
-    numbers[0] = 10;
-    numbers[1] = 20;
-    numbers[2] = 30;
+    for (int i = 0; i < 2; i++) {
+        for (int j = 0; j < 3; j++) {
+            students[i].scores[j] = initial_scores[i][j];
+        }
+    }
 
-    void *alias = numbers;
-    Item item = {1, numbers};
-    Item items[2] = {{2, &shared}, {3, numbers}};
-    int *links[2] = {&shared, numbers};
+    print_student(&students[0]);
+    print_student(&students[1]);
 
-    checkpoint(1);
+    /* Kim의 새 점수를 추가할 공간을 확보합니다. */
+    int *new_scores = realloc(students[0].scores, 4 * sizeof(int));
 
-    int *grown = realloc(numbers, 6 * sizeof *numbers);
-    if (!grown) {
-        free(numbers);
-        free(raw);
-        free(zeros);
+    if (!new_scores) {
+        free(students[0].scores);
+        free(students[1].scores);
         return 1;
     }
 
-    numbers = grown;
-    numbers[3] = 40;
-    numbers[4] = 50;
-    numbers[5] = 60;
+    students[0].scores = new_scores;
+    students[0].scores[3] = 100;
+    students[0].score_count = 4;
 
-    // realloc으로 주소가 바뀌었을 수 있으므로 연결 갱신
-    alias = numbers;
-    item.link = numbers;
-    items[1].link = numbers;
-    links[1] = numbers;
-    checkpoint(2);
+    /* 조회할 학생들을 선택합니다. */
+    Student *selected_students[2] = {&students[0], &students[1]};
 
-    free(raw);
-    raw = NULL;
-    checkpoint(3);
+    for (int i = 0; i < 2; i++) {
+        print_student(selected_students[i]);
+    }
 
-    free(numbers);
-    free(zeros);
-    numbers = NULL;
-    zeros = NULL;
-    grown = NULL;
-    alias = NULL;
-    item.link = NULL;
-    items[1].link = NULL;
-    links[1] = NULL;
-    checkpoint(4);
+    for (int i = 0; i < 2; i++) {
+        free(students[i].scores);
+        students[i].scores = NULL;
+        students[i].score_count = 0;
+    }
 
     return 0;
 }
