@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import { DAPPacketHandler } from "./handlers/handler-interface";
 import { CpptoolsPacketHandler } from "./handlers/cpptools-handler";
 import { LldbPacketHandler } from "./handlers/lldb/lldb-handler";
-import { LldbDapPacketHandler } from "./handlers/lldb-dap-handler";
+import { LldbDapPacketHandler } from "./handlers/lldb-dap/lldb-dap-handler";
 import { PostProcessor } from "./post-processor";
 import { MemorySnapshot } from "./memory-snapshot";
 
