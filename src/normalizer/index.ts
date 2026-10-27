@@ -1,8 +1,7 @@
 import * as vscode from 'vscode';
 import { DAPPacketHandler } from "./handlers/handler-interface";
 import { CpptoolsPacketHandler } from "./handlers/cpptools-handler";
-import { LldbPacketHandler } from "./handlers/lldb/lldb-handler";
-import { LldbDapPacketHandler } from "./handlers/lldb-dap/lldb-dap-handler";
+import { LldbPacketHandler } from "./handlers/lldb-shared/lldb-handler";
 import { PostProcessor } from "./post-processor";
 import { MemorySnapshot } from "./memory-snapshot";
 
@@ -40,10 +39,8 @@ export class Normalizer{
                 return new CpptoolsPacketHandler(this.session, helperExePath);
 
             case "lldb":
-                return new LldbPacketHandler(this.session, helperExePath);
-
             case "lldb-dap":
-                return new LldbDapPacketHandler(this.session,helperExePath);
+                return new LldbPacketHandler(this.session,helperExePath);
 
             default:
                 throw new Error(`지원하지 않는 디버거 세션 타입: ${sessionType}`);
