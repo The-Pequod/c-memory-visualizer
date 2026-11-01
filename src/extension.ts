@@ -2,21 +2,17 @@
 // Import the module and reference it with the alias vscode in your code below
 import * as vscode from 'vscode';
 import { Normalizer } from './normalizer';
-import { LldbConfigProvider } from './normalizer/handlers/lldb/lldb-config-provider';
-import { LldbDapConfigProvider } from './normalizer/handlers/lldb-dap/lldb-dap-config-provider';
+import { LldbConfigProvider } from './normalizer/handlers/lldb-shared/lldb-config-provider';
 
 // This method is called when your extension is activated
 // Your extension is activated the very first time the command is executed
 export function activate(context: vscode.ExtensionContext) {
 	
-	// register LldbConfigProvider when lldb
+	// register LldbConfigProvider
 	const lldb_provider = new LldbConfigProvider(context);
 	const lldb_providerDisposable = vscode.debug.registerDebugConfigurationProvider("lldb", lldb_provider);
+	const lldb_dap_providerDisposable = vscode.debug.registerDebugConfigurationProvider("lldb-dap", lldb_provider);
 	
-	// register LldbConfigProvider when lldb
-	const lldb_dap_provider = new LldbDapConfigProvider(context);
-	const lldb_dap_providerDisposable = vscode.debug.registerDebugConfigurationProvider("lldb-dap", lldb_dap_provider);
-
 	// .exe location for stack query 
 	const helperExePath = context.asAbsolutePath("src/os/windows-stack-query.exe");
 

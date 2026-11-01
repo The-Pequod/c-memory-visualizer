@@ -2,8 +2,8 @@ import { DebugSession } from "vscode";
 import { DAPPacketHandler } from "../handler-interface";
 import type { DebugProtocol } from "@vscode/debugprotocol";
 import { MemorySnapshot, ThreadSnapshot, FrameSnapshot, VariableSnapshot } from "../../memory-snapshot";
-import { getDataSectionBounds, getStackSectionBounds } from "./memory-bounds"
-import { createHeapSnapshots } from "./heap-snapshot"
+import { getDataSectionBounds, getStackSectionBounds } from "../lldb-shared/memory-bounds"
+import { createHeapSnapshots } from "../lldb-shared/heap-snapshot"
 
 /**
  * lldb 전용 DAP packet handler
@@ -51,7 +51,7 @@ export class LldbPacketHandler implements DAPPacketHandler{
         
         // get stack section boundary address
         // for now, no cache
-        const {stackLow, stackHigh} = await getStackSectionBounds(this.session, topFrameId, this.helperExePath);
+        const {stackLow, stackHigh} = await getStackSectionBounds(this.session, this.helperExePath, topFrameId, rawPacket.body.threadId);
 
         const bounds = {
             stackLow,
@@ -75,23 +75,36 @@ export class LldbPacketHandler implements DAPPacketHandler{
             };
             threadSnapshot.frames.push(frameSnapshot);
 
-            const variableResponse: DebugProtocol.EvaluateResponse["body"] =
-                await this.session.customRequest("evaluate", {
-                    expression: `/py __import__('json').dumps(
-                        var_snapshot.collect_variables({
-                            "stackLow": ${bounds.stackLow},
-                            "stackHigh": ${bounds.stackHigh},
-                            "dataLow": ${bounds.dataLow},
-                            "dataHigh": ${bounds.dataHigh},
-                            "rdataLow": ${bounds.rdataLow},
-                            "rdataHigh": ${bounds.rdataHigh}
-                        })
-                    )`,
-                    frameId: frame.id
-                });
+            const frameIndex = stackTraceBody.stackFrames.indexOf(frame);
+            const frameArgument = this.session.type === "lldb"
+                ? ""
+                : `lldb.debugger.GetSelectedTarget().GetProcess()
+                    .GetThreadByID(${rawPacket.body.threadId})
+                    .GetFrameAtIndex(${frameIndex})`;
+            
+            const collectExpression = `var_snapshot.collect_variables({
+                "stackLow": ${bounds.stackLow},
+                "stackHigh": ${bounds.stackHigh},
+                "dataLow": ${bounds.dataLow},
+                "dataHigh": ${bounds.dataHigh},
+                "rdataLow": ${bounds.rdataLow},
+                "rdataHigh": ${bounds.rdataHigh}
+            },${frameArgument})`;
 
-            const variables = JSON.parse(JSON.parse(variableResponse.result));
+            const variableArgs = this.session.type === "lldb"
+                ? {
+                    expression: `/py __import__('json').dumps(${collectExpression})`,
+                    frameId: frame.id
+                }
+                : {expression: "`eval-python " + collectExpression};
+
+            const variableResponse: DebugProtocol.EvaluateResponse["body"] =
+                await this.session.customRequest("evaluate", variableArgs);
                 
+                const variables = this.session.type === "lldb"
+                ? JSON.parse(JSON.parse(variableResponse.result))
+                : JSON.parse(variableResponse.result);
+            
             for(const variable of variables){
             
                 const variableSnapshot: VariableSnapshot = {
@@ -137,5 +150,3 @@ export class LldbPacketHandler implements DAPPacketHandler{
         return snapshot;
     }
 }
-
-

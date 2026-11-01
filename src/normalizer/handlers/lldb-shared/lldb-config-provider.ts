@@ -6,8 +6,8 @@ export class LldbConfigProvider implements vscode.DebugConfigurationProvider{
     private readonly varSnapshotPath: string;
 
     constructor(context: vscode.ExtensionContext){
-        this.heapTrackerPath = context.asAbsolutePath("src/normalizer/handlers/lldb/heap_tracker.py");
-        this.varSnapshotPath = context.asAbsolutePath("src/normalizer/handlers/lldb/var_snapshot.py")
+        this.heapTrackerPath = context.asAbsolutePath("src/normalizer/handlers/lldb-shared/heap_tracker.py");
+        this.varSnapshotPath = context.asAbsolutePath("src/normalizer/handlers/lldb-shared/var_snapshot.py")
 
     }
 
@@ -19,6 +19,14 @@ export class LldbConfigProvider implements vscode.DebugConfigurationProvider{
             `command script import "${this.heapTrackerPath.replace(/\\/g, "/")}"`,
             `command script import "${this.varSnapshotPath.replace(/\\/g, "/")}"`
         ];
+        
+        if(debugConfiguration.type === "lldb-dap")
+        {
+            debugConfiguration.preRunCommands.push(
+             `command script add -f var_snapshot.evaluate_expression eval-python`
+            )
+        }
+        
         return debugConfiguration;
     }
 }

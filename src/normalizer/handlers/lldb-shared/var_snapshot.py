@@ -1,10 +1,14 @@
 import lldb
+import json
 
 #
-def collect_variables(bounds)->list:
+def collect_variables(bounds, frame = None)->list:
+    
+    if frame is None:
+        frame = lldb.frame
     variables = []
 
-    for var in lldb.frame.GetVariables(True, True, True, True):
+    for var in frame.GetVariables(True, True, True, True):
         snapshot = collect(var)
         address = var.GetLoadAddress()
 
@@ -59,4 +63,7 @@ def collect(sb_value, is_array_element = False)->dict:
     return snapshot
 
 
-    
+# only use when lldb-dap 
+def evaluate_expression(debugger, command, exe_ctx, result, internal_dict):
+    evaluated_value = eval(command, internal_dict)
+    result.AppendMessage(json.dumps(evaluated_value))
