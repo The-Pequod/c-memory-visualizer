@@ -3,16 +3,21 @@
 import * as vscode from 'vscode';
 import { Normalizer } from './normalizer';
 import { LldbConfigProvider } from './normalizer/handlers/lldb-shared/lldb-config-provider';
+import { GdbConfigProvider } from './normalizer/handlers/cppdbg/gdb-config-provider';
 
 // This method is called when your extension is activated
 // Your extension is activated the very first time the command is executed
 export function activate(context: vscode.ExtensionContext) {
 	
-	// register LldbConfigProvider
+	// register LLDBConfigProvider
 	const lldb_provider = new LldbConfigProvider(context);
 	const lldb_providerDisposable = vscode.debug.registerDebugConfigurationProvider("lldb", lldb_provider);
 	const lldb_dap_providerDisposable = vscode.debug.registerDebugConfigurationProvider("lldb-dap", lldb_provider);
 	
+	// register GDBConfigProvider
+	const gdb_provider = new GdbConfigProvider(context);
+	const gdb_providerDisposable = vscode.debug.registerDebugConfigurationProvider("cppdbg", gdb_provider);
+
 	// .exe location for stack query 
 	const helperExePath = context.asAbsolutePath("src/os/windows-stack-query.exe");
 
@@ -21,7 +26,7 @@ export function activate(context: vscode.ExtensionContext) {
 	const trackerDisposable = vscode.debug.registerDebugAdapterTrackerFactory('*', memory_tracker_factory);
 
 	// 새로 실행된 테스트 창(확장 개발 호스트)이 닫히거나 리로드(Ctrl+R)될 때 트래커가 자동 해제되도록 등록
-	context.subscriptions.push(trackerDisposable, lldb_providerDisposable, lldb_dap_providerDisposable);
+	context.subscriptions.push(trackerDisposable, lldb_providerDisposable, lldb_dap_providerDisposable, gdb_providerDisposable);
 }
 
 
@@ -40,6 +45,10 @@ class DapStoppedEventTrackerFactory implements vscode.DebugAdapterTrackerFactory
 	}
 
 	createDebugAdapterTracker(session: vscode.DebugSession): vscode.ProviderResult<vscode.DebugAdapterTracker> {
+
+		if(session.type === "cppdbg" && (session.configuration.MIMode ?? "gdb") !== "gdb")
+			return undefined;
+
 		return new DapStoppedEventTracker(session, this.helperExePath);
 	}
 }

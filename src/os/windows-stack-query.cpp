@@ -45,8 +45,10 @@ int main(int argc, char* argv[])
 
             if(nextInfo.State == MEM_FREE || nextInfo.AllocationBase != stackAllocationBase)
             {
-                std::cout << stackAllocationBase << '\n';
-                std::cout << reinterpret_cast<LPCVOID>(nextAddress) << '\n';
+                std::cout << std::hex << std::noshowbase;
+
+                std::cout << reinterpret_cast<std::uintptr_t>(stackAllocationBase) << '\n';
+                std::cout << nextAddress << '\n';
                 break;
             }
 

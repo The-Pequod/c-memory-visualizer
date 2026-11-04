@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { DAPPacketHandler } from "./handlers/handler-interface";
-import { CpptoolsPacketHandler } from "./handlers/cpptools-handler";
+import { CpptoolsPacketHandler } from "./handlers/cppdbg/cpptools-handler";
 import { LldbPacketHandler } from "./handlers/lldb-shared/lldb-handler";
 import { PostProcessor } from "./post-processor";
 import { MemorySnapshot } from "./memory-snapshot";
@@ -35,7 +35,6 @@ export class Normalizer{
         switch (sessionType){
 
             case "cppdbg":
-            case "cppvsdbg":
                 return new CpptoolsPacketHandler(this.session, helperExePath);
 
             case "lldb":
