@@ -147,3 +147,9 @@ test-workspace/.vscode/
 test-workspace/**/*.exe
 test-workspace/**/*.out
 test-workspace/**/*.o
+
+# src/os 보조 프로그램 빌드 결과물 제외
+src/os/windows-stack-query.exe
+
+# Python cache
+__pycache__/
