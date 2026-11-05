@@ -11,14 +11,18 @@ const execFileAsync = promisify(execFile);
         dataHigh: bigint;
         rdataLow: bigint;
         rdataHigh: bigint;
+        bssLow: bigint;
+        bssHigh: bigint;
     }>
     {
         let dataLow!: bigint;
         let dataHigh!: bigint;
         let rdataLow!: bigint;
         let rdataHigh!: bigint;
+        let bssLow!: bigint;
+        let bssHigh!: bigint;
 
-        for (const sectionName of [".data", ".rdata"]) {
+        for (const sectionName of [".data", ".rdata", ".bss"]) {
 
             //
             const lldbSectionExpression =  `lldb.target.FindModule(lldb.target.GetExecutable()).FindSection("${sectionName}")`;
@@ -51,12 +55,16 @@ const execFileAsync = promisify(execFile);
                 dataLow = BigInt(addressResponse.result);
                 dataHigh = dataLow + BigInt(sizeResponse.result);
             }
-            else{
+            else if(sectionName === ".rdata"){
                 rdataLow = BigInt(addressResponse.result);
                 rdataHigh = rdataLow + BigInt(sizeResponse.result);
             }
+            else{
+                bssLow = BigInt(addressResponse.result);
+                bssHigh = bssLow + BigInt(sizeResponse.result);
+            }
         }
-        return {dataLow, dataHigh, rdataLow, rdataHigh};
+        return {dataLow, dataHigh, rdataLow, rdataHigh, bssLow, bssHigh};
     }
 
 

@@ -46,7 +46,7 @@ export class LldbPacketHandler implements DAPPacketHandler{
         
         // get .rdata & .data section boundary address
         // for now, no cache 
-        const {dataLow, dataHigh, rdataLow, rdataHigh} = 
+        const {dataLow, dataHigh, rdataLow, rdataHigh, bssLow, bssHigh} = 
             await getDataSectionBounds(this.session, topFrameId);
         
         // get stack section boundary address
@@ -59,14 +59,21 @@ export class LldbPacketHandler implements DAPPacketHandler{
             dataLow,
             dataHigh,
             rdataLow,
-            rdataHigh
+            rdataHigh,
+            bssLow,
+            bssHigh
         };
+        
 
         // each frame
         for(const frame of stackTraceBody.stackFrames){
-            if(frame.source?.name?.startsWith("@")){
-                continue;
-            } 
+           if(
+            // CodeLLDB
+            frame.source?.origin === "disassembly" ||
+            // LLDB DAP
+            frame.source?.presentationHint === "deemphasize"
+           ) continue;
+
             //
             const frameSnapshot: FrameSnapshot = {
                 frameId: frame.id,
@@ -88,7 +95,9 @@ export class LldbPacketHandler implements DAPPacketHandler{
                 "dataLow": ${bounds.dataLow},
                 "dataHigh": ${bounds.dataHigh},
                 "rdataLow": ${bounds.rdataLow},
-                "rdataHigh": ${bounds.rdataHigh}
+                "rdataHigh": ${bounds.rdataHigh},
+                "bssLow": ${bounds.bssLow},
+                "bssHigh": ${bounds.bssHigh}
             },${frameArgument})`;
 
             const variableArgs = this.session.type === "lldb"
