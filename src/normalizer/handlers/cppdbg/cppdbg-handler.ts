@@ -10,7 +10,7 @@ import { createHeapSnapshots } from "./heap-snapshot";
  * cppdbg / cppvsdbg 전용 DAP packet handler
  */
 
-export class CpptoolsPacketHandler implements DAPPacketHandler{
+export class CppdbgPacketHandler implements DAPPacketHandler{
     
     private readonly session: DebugSession;
     private readonly helperExePath: string;
@@ -67,9 +67,7 @@ export class CpptoolsPacketHandler implements DAPPacketHandler{
         
         // each frame
         for(const frame of stackTraceBody.stackFrames){
-            if(frame.source?.name?.startsWith("@")){
-                continue;
-            } 
+        
             //
             const frameSnapshot: FrameSnapshot = {
                 frameId: frame.id,

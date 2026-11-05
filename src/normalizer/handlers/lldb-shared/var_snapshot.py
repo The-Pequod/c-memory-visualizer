@@ -18,9 +18,12 @@ def collect_variables(bounds, frame = None)->list:
             snapshot["memoryRegion"] = "data"
         elif bounds["rdataLow"] <= address < bounds["rdataHigh"]:
             snapshot["memoryRegion"] = "rdata"
+        elif bounds["bssLow"] <= address < bounds["bssHigh"]:
+            snapshot["memoryRegion"] = "data"
         else:
             snapshot["memoryRegion"] = "unknown"
 
+        snapshot["valueType"] = var.GetValueType()
         variables.append(snapshot)
 
     return variables
@@ -33,9 +36,11 @@ def collect(sb_value, is_array_element = False)->dict:
         snapshot["name"] = sb_value.GetName()
         snapshot["type"] = sb_value.GetTypeName()
         snapshot["byteSize"] = sb_value.GetByteSize()
-        snapshot["address"] = hex(sb_value.GetLoadAddress())
-        snapshot["valueType"] = sb_value.GetValueType()
 
+        address = sb_value.GetLoadAddress()
+        if address != lldb.LLDB_INVALID_ADDRESS:
+            snapshot["address"] = hex(address)
+            
     snapshot["value"] = sb_value.GetValue()
 
     if sb_value.GetType().IsPointerType():

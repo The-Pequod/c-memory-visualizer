@@ -59,11 +59,10 @@ def collect(gdb_value, is_array_element = False, name=None)->dict:
         snapshot["name"] = name
         snapshot["type"] = str(gdb_value.type)
         snapshot["byteSize"] = gdb_value.type.sizeof
-        snapshot["address"] = (
-            hex(int(gdb_value.address))
-            if gdb_value.address is not None
-            else None
-        )
+
+        address = gdb_value.address
+        if address is not None:
+            snapshot["address"] = hex(int(address))
     
     #
     if gdb_type.code == gdb.TYPE_CODE_STRUCT:
