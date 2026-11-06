@@ -14,8 +14,8 @@
   "contributes": {
     "commands": [
       {
-        "command": "memoryVisualizer.testWebview",
-        "title": "Memory Visualizer: Test Webview" 
+        "command": "cMemoryVisualizer.openView",
+        "title": "C Memory Visualizer: Open View" 
       }
     ]
   },
