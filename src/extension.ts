@@ -4,6 +4,7 @@ import * as vscode from 'vscode';
 import { Normalizer } from './normalizer';
 import { LldbConfigProvider } from './normalizer/handlers/lldb-shared/lldb-config-provider';
 import { GdbConfigProvider } from './normalizer/handlers/cppdbg/gdb-config-provider';
+import { Webview } from './webview';
 
 // This method is called when your extension is activated
 // Your extension is activated the very first time the command is executed
@@ -25,8 +26,13 @@ export function activate(context: vscode.ExtensionContext) {
 	const memory_tracker_factory = new DapStoppedEventTrackerFactory(helperExePath);
 	const trackerDisposable = vscode.debug.registerDebugAdapterTrackerFactory('*', memory_tracker_factory);
 
+	// Webview Command
+	const webviewCommand =
+		vscode.commands.registerCommand('cMemoryVisualizer.openView', ()=> {
+				Webview.create();
+			});
 	// 새로 실행된 테스트 창(확장 개발 호스트)이 닫히거나 리로드(Ctrl+R)될 때 트래커가 자동 해제되도록 등록
-	context.subscriptions.push(trackerDisposable, lldb_providerDisposable, lldb_dap_providerDisposable, gdb_providerDisposable);
+	context.subscriptions.push(trackerDisposable, lldb_providerDisposable, lldb_dap_providerDisposable, gdb_providerDisposable, webviewCommand);
 }
 
 

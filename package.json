@@ -9,13 +9,17 @@
   "categories": [
     "Other"
   ],
-  "activationEvents": [
-    "onDebug"
-  ],
+  "activationEvents": ["onDebug"], 
   "main": "./dist/extension.js",
   "contributes": {
-    "commands": []
+    "commands": [
+      {
+        "command": "cMemoryVisualizer.openView",
+        "title": "C Memory Visualizer: Open View" 
+      }
+    ]
   },
+  
   "scripts": {
     "vscode:prepublish": "npm run package",
     "compile": "npm run check-types && npm run lint && node esbuild.js",
