@@ -13,14 +13,20 @@ export class Normalizer{
 
     private readonly session : vscode.DebugSession;
     private readonly handler : DAPPacketHandler;
+    private readonly sendSnapshot: (sendSnapshot: MemorySnapshot) => Promise<void>;
     private readonly postProcessor : PostProcessor;
 
     /**
      * @param session 모니터링 대상 디버그 세션
      */
-    constructor(session: vscode.DebugSession, helperExePath: string){
+    constructor(
+        session: vscode.DebugSession, 
+        helperExePath: string, 
+        sendSnashot: (snapshot: MemorySnapshot) => Promise<void>
+    ){
         this.session = session;
         this.handler = this.createHandler(session.type, helperExePath);
+        this.sendSnapshot = sendSnashot;
         this.postProcessor = new PostProcessor();
     }
     
@@ -58,6 +64,6 @@ export class Normalizer{
         const finalMemorySnapshot: MemorySnapshot = this.postProcessor.process(memorySnapshot);
 
         console.log(JSON.stringify(finalMemorySnapshot, null, 2));
-        //visualize(finalMemorySnapshot);
+        this.sendSnapshot(finalMemorySnapshot);
     }
 }
