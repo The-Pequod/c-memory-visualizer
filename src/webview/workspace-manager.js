@@ -179,7 +179,7 @@ export class WorkspaceManager
         const [, , address] = JSON.parse(variableKey);
         return {
             address, byteSize: previewBytes.length, memoryRegion: "rdata",
-            name: "Memory preview", previewBytes
+            previewBytes
         };
     }
 

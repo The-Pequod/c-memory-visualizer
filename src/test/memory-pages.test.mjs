@@ -14,13 +14,24 @@ function pageValues(pages, index)
     return pages.getPage(index).flatMap(({ row }) => row.values.map(cell => cell.variable.value));
 }
 
-test("UTF-8 characters belong to their first byte, including across pages", () =>
+test("character preview cells keep one byte per address across rows and pages", () =>
 {
-    const bytes = [...new TextEncoder().encode("a".repeat(63) + "한😀"), 0xff, 0];
+    const bytes = [...Array(63).fill(65), 0xc3, 0xa9, 10, 39, 92, 0];
     const pages = createWindowPages({ address: "0x100", byteSize: bytes.length, previewBytes: bytes }, grid);
-    assert.equal(pageValues(pages, 0).at(-1), '"aaaaaaa한"');
-    assert.deepEqual(pageValues(pages, 1), ['"😀\\xff\\0"']);
-    assert.equal(pages.findAddressPage(0x140n), 1);
+    assert.equal(pageValues(pages, 0).length, 64);
+    assert.equal(pageValues(pages, 0).at(-1), "'\\xc3'");
+    assert.deepEqual(pageValues(pages, 1), ["'\\xa9'", "'\\n'", "'\\''", "'\\\\'", "'\\0'"]);
+    for (let index = 0; index < pages.count; ++index) {
+        for (const { row } of pages.getPage(index)) {
+            row.values.forEach((cell, column) =>
+            {
+                assert.equal(cell.byteOffset, column);
+                assert.equal(cell.byteSize, 1);
+                assert.equal(cell.variable.address, row.address + BigInt(column));
+            });
+        }
+    }
+    assert.deepEqual(pages.getAddressRowPosition(0x144n), { pageIndex: 1, rowCenter: 10 });
 });
 
 test("read-only previews use current bytes and connect only the pointer that supplied them", () =>
@@ -41,9 +52,9 @@ test("read-only previews use current bytes and connect only the pointer that sup
     const windowData = workspace.getWindowData(helloKey);
     assert.deepEqual(windowData, {
         address: "0x100", byteSize: 6, memoryRegion: "rdata",
-        name: "Memory preview", previewBytes: hello.targetPreviewBytes
+        previewBytes: hello.targetPreviewBytes
     });
-    assert.deepEqual(pageValues(createWindowPages(windowData, grid), 0), ['"hello\\0"']);
+    assert.deepEqual(pageValues(createWindowPages(windowData, grid), 0), ["'h'", "'e'", "'l'", "'l'", "'o'", "'\\0'"]);
     assert.deepEqual(targets.get("0x18"), { targetKey: '[null,null,"0x101"]', targetAddress: "0x101" });
     assert.equal(targets.has("0x20"), false);
     assert.equal(targets.has("0x28"), false);
@@ -56,7 +67,7 @@ test("read-only previews use current bytes and connect only the pointer that sup
     workspace.rdataPreviewMap = after;
     const updatedWindowData = workspace.getWindowData(helloKey);
     assert.equal(updatedWindowData.byteSize, 2);
-    assert.deepEqual(pageValues(createWindowPages(updatedWindowData, grid), 0), ['"AB"']);
+    assert.deepEqual(pageValues(createWindowPages(updatedWindowData, grid), 0), ["'A'", "'B'"]);
     assert.equal(after.size, 1);
 
     const namedVariable = { name: "array", address: "0x100", byteSize: 8, memoryRegion: "rdata" };
@@ -111,6 +122,8 @@ test("heap value snapshots preserve 64-bit values across pages", () =>
     const block = { address: "0x2000", byteSize: 72, valueSnapshots };
 
     const typedBlock = createHeapWindowData(block);
+    assert.equal("name" in typedBlock, false);
+    assert.equal("name" in typedBlock.typedVariable, false);
     assert.equal(typedBlock.type, "unsigned long long × 9");
     const pages = createWindowPages(typedBlock, grid);
     assert.equal(pageValues(pages, 0)[0], "9223372036854775808");
@@ -119,6 +132,17 @@ test("heap value snapshots preserve 64-bit values across pages", () =>
 
     const raw = createWindowPages(createHeapWindowData({ address: "0x3000", byteSize: 4, rawBytes: [65, 66, 67, 68] }), grid);
     assert.deepEqual(pageValues(raw, 0), [65, 66, 67, 68]);
+});
+
+test("a heap block smaller than its pointee shows one unknown value across the allocated bytes", () =>
+{
+    const block = createHeapWindowData({ address: "0x1000", byteSize: 2, valueSnapshots: [] });
+    const pages = createWindowPages(block, grid);
+    assert.equal(block.type, "");
+    assert.deepEqual(pageValues(pages, 0), ["?"]);
+    const [cell] = pages.getPage(0)[0].row.values;
+    assert.equal(cell.byteOffset, 0);
+    assert.equal(cell.byteSize, 2);
 });
 
 test("typed heap pages and address positions use value snapshots", () =>

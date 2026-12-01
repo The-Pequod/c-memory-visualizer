@@ -8,7 +8,11 @@ export function createWindowPages(variable, gridMetrics)
 {
     const regions = [];
     if (variable.previewBytes) {
-        addTextRows(0, variable.byteSize);
+        const start = BigInt(variable.address);
+        const elements = variable.previewBytes.map((byte, index) => ({
+            address: start + BigInt(index), byteSize: 1, type: "char", value: formatCharByte(byte)
+        }));
+        addVariable({ ...variable, elements });
     }
     else if (variable.memoryRegion === "heap") {
         const start = BigInt(variable.address);
@@ -102,7 +106,7 @@ export function createWindowPages(variable, gridMetrics)
                 const index = offset + start;
                 const segment = {
                     name: "Bytes " + index + "–" + (index + size - 1), address, byteSize: size,
-                    value: variable.previewBytes ? formatPreviewBytes(variable.previewBytes, index, size) : variable.untypedByteLabel
+                    value: variable.untypedByteLabel
                 };
                 page.push({ row: { address, parents: [], values: [{ variable: segment, byteOffset: 0, byteSize: size }] } });
             }
@@ -304,27 +308,18 @@ function groupVariableRowsIntoPages(variable)
     }
 }
 
-const utf8 = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
+const charEscapes = {
+    0: "\\0", 7: "\\a", 8: "\\b", 9: "\\t", 10: "\\n", 11: "\\v", 12: "\\f", 13: "\\r",
+    39: "\\'", 92: "\\\\"
+};
 
-function formatPreviewBytes(bytes, start, length)
+function formatCharByte(byte)
 {
-    let text = "";
-    for (let index = Math.max(0, start - 3); index < start + length;) {
-        const first = bytes[index];
-        let width = first < 0x80 ? 1 : first < 0xe0 ? 2 : first < 0xf0 ? 3 : 4;
-        let escaped;
-        try {
-            const character = utf8.decode(Uint8Array.from(bytes.slice(index, index + width)));
-            escaped = character === "\0" ? "\\0" : JSON.stringify(character).slice(1, -1);
-        }
-        catch {
-            escaped = "\\x" + first.toString(16).padStart(2, "0");
-            width = 1;
-        }
-        if (index >= start) {
-            text += escaped;
-        }
-        index += width;
+    let character = charEscapes[byte];
+    if (character === undefined) {
+        character = byte >= 0x20 && byte <= 0x7e
+            ? String.fromCharCode(byte)
+            : "\\x" + byte.toString(16).padStart(2, "0");
     }
-    return '"' + text + '"';
+    return "'" + character + "'";
 }

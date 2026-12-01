@@ -70,7 +70,7 @@ export class VariableWindow
     {
         const variableWindowHtml = this.VariableWindowHtml;
     
-        variableWindowHtml.variableName.textContent = variableName;
+        variableWindowHtml.variableName.textContent = variableName ?? "";
         variableWindowHtml.variableType.textContent = variableType;
         variableWindowHtml.variableSize.textContent = sizeText;
     
@@ -91,8 +91,7 @@ export class VariableWindow
     {
         const { name, type, byteSize, memoryRegion, previewBytes } = variable;
         const sizeText = previewBytes ? byteSize + "B shown" : byteSize + "B";
-        const previewStatus = previewBytes?.at(-1) === 0 ? "" : "NUL not found";
-        this.fillWindowHeader(name, previewBytes ? previewStatus : type, sizeText, memoryRegion, context);
+        this.fillWindowHeader(name, type ?? "", sizeText, memoryRegion, context);
         const hasInfo = this.hasInfo(variable.typedVariable ?? variable);
         const gridMetrics = this.gridMetrics;
         const byteGrid = this.VariableWindowHtml.byteGrid;

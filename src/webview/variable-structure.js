@@ -34,7 +34,7 @@ export function getVariablePath(variable, parents)
             path += path ? "." + name : name;
         }
     }
-    return path || chain[0].name;
+    return path || chain[0].name || "";
 }
 
 export function getElementIndex(parent, element)
