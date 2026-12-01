@@ -3,6 +3,13 @@
 out/**
 node_modules/**
 src/**
+!src/webview/*.js
+!src/webview/variable-window/*.js
+!src/webview/pointer-connections/*.js
+!src/webview/views/*.html
+!src/webview/views/*.css
+!src/snapshot-manager/handlers/**/*.py
+!src/stack-query/windows-stack-query.exe
 .gitignore
 .yarnrc
 esbuild.js
