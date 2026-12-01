@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" data-webview-load-id="{{webviewLoadId}}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{styleUri}}">
+</head>
+<body>
+    <main id="memory-view" hidden>
+        <header class="webview-header">
+            <label class="search-label" for="variable-search">Add variable</label>
+            <input
+                id="variable-search"
+                type="search"
+                placeholder="Search variable name"
+                autocomplete="off"
+            >
+            <button id="close-all" type="button" disabled>Close all</button>
+            <div id="variable-results" hidden></div>
+        </header>
+        <div id="workspace-area">
+            <div id="workspace-viewport">
+                <div id="workspace-surface">
+                    <div id="workspace-plane">
+                        <svg id="pointer-links">
+                            <defs>
+                                <marker id="pointer-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 9 5 L 0 9" fill="none" stroke="currentColor" stroke-width="1.5"></path>
+                                </marker>
+                            </defs>
+                            <g id="pointer-paths"></g>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            <div id="workspace-empty" hidden>Search for a variable to add a window.</div>
+        </div>
+    </main>
+    <script type="module" src="{{scriptUri}}"></script>
+</body>
+</html>

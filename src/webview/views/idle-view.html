@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            color: var(--vscode-foreground, #ddd);
+            background: var(--vscode-editor-background, #181818);
+            font-family: var(--vscode-font-family, system-ui, sans-serif);
+            font-size: var(--vscode-font-size, 13px);
+        }
+
+        #idle-view {
+            position: relative;
+            flex: 1;
+            min-height: 0;
+            margin: 16px;
+            pointer-events: none;
+        }
+
+        #idle-view svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        #idle-view path {
+            stroke: color-mix(in srgb, var(--vscode-foreground, #ddd) 35%, var(--vscode-editor-background, #181818));
+            stroke-width: 1;
+            vector-effect: non-scaling-stroke;
+        }
+
+    </style>
+</head>
+<body>
+    <div id="idle-view">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+            <path d="M 0 0 L 100 100 M 100 0 L 0 100" fill="none"></path>
+        </svg>
+    </div>
+</body>
+</html>
