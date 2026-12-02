@@ -11,16 +11,20 @@ export class Webview
     private state: "inactive" | "loading" | "ready" = "inactive";
     private bufferedSnapshot?: MemorySnapshot;
 
-    constructor(context: vscode.ExtensionContext, private readonly cancelSnapshot: () => void)
+    constructor(
+        context: vscode.ExtensionContext,
+        hasTrackedSession: () => boolean,
+        private readonly cancelSnapshot: () => void
+    )
     {
         this.context = context;
 
         this.context.subscriptions.push(
-            vscode.commands.registerCommand('cMemoryVisualizer.openView', () => this.openWebviewPanel())
+            vscode.commands.registerCommand('cMemoryVisualizer.openView', () => this.openWebviewPanel(hasTrackedSession()))
         );
     }
 
-    private openWebviewPanel(): void
+    private openWebviewPanel(hasTrackedSession: boolean): void
     {
         if (this.currentPanel) {
             this.currentPanel.reveal();
@@ -51,13 +55,17 @@ export class Webview
             }
         });
 
+        if (hasTrackedSession) {
+            this.loadWebviewHtml();
+            return;
+        }
+
         // Show the idle page while waiting for debugging to start.
         const idleHtmlFilePath = this.context.asAbsolutePath('src/webview/views/idle-view.html');
         this.currentPanel.webview.html = readFileSync(idleHtmlFilePath, 'utf8');
     }
 
-    // Called when a supported debug session starts.
-    // Prepare the memory view before the tracker can receive the first stopped event.
+    // Prepare the memory view when a tracked session starts or its panel opens.
     public loadWebviewHtml(): void
     {
         if (!this.currentPanel) {

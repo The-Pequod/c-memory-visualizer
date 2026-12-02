@@ -17,7 +17,7 @@ export function activate(context: vscode.ExtensionContext): void
 
     let currentTracker: DebugStopTracker | undefined;
     // The constructor registers the Open View command.
-    const webview = new Webview(context, () => {
+    const webview = new Webview(context, () => currentTracker !== undefined, () => {
         currentTracker?.cancelSnapshot();
     });
     const helperExePath = context.asAbsolutePath("src/stack-query/windows-stack-query.exe");
