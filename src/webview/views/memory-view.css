@@ -48,6 +48,17 @@ body {
     display: none !important;
 }
 
+body:has(> #memory-view[hidden])::before {
+    --waiting-diagonal: transparent calc(50% - 1px), var(--memory-border) 50%, transparent calc(50% + 1px);
+    content: "";
+    position: absolute;
+    inset: 16px;
+    pointer-events: none;
+    background:
+        linear-gradient(to top right, var(--waiting-diagonal)),
+        linear-gradient(to bottom right, var(--waiting-diagonal));
+}
+
 #memory-view {
     flex: 1;
     display: flex;
