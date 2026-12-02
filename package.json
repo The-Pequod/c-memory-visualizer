@@ -4,6 +4,7 @@
   "description": "Visualize the memory layout of C variables, inspect heap allocations, and follow pointers as you debug.",
   "publisher": "The-Pequod",
   "version": "0.1.0",
+  "license": "SEE LICENSE IN LICENSE",
   "icon": "docs/images/harpoon_icon.png",
   "repository": {
     "type": "git",
