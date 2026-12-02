@@ -1,20 +1,23 @@
 export function createPointerRoute(sourceBounds, targetBounds, sourceY, targetY, isSelfConnection)
 {
-    const sourceCenter = (sourceBounds.left + sourceBounds.right) / 2;
-    const targetCenter = (targetBounds.left + targetBounds.right) / 2;
-    const targetIsToRight = targetCenter >= sourceCenter;
-    const windowsOverlapHorizontally = !isSelfConnection
-        && sourceBounds.left < targetBounds.right
+    const windowsOverlapHorizontally = sourceBounds.left < targetBounds.right
         && sourceBounds.right > targetBounds.left;
 
-    let sourceSide = -1;
-    if (targetIsToRight || isSelfConnection || windowsOverlapHorizontally) {
+    let sourceSide;
+    let targetSide;
+    if (isSelfConnection) {
         sourceSide = 1;
-    }
-
-    let targetSide = -1;
-    if (isSelfConnection || windowsOverlapHorizontally || sourceSide === -1) {
         targetSide = 1;
+    }
+    else if (windowsOverlapHorizontally) {
+        const leftDistance = Math.abs(sourceBounds.left - targetBounds.left);
+        const rightDistance = Math.abs(sourceBounds.right - targetBounds.right);
+        sourceSide = leftDistance <= rightDistance ? -1 : 1;
+        targetSide = sourceSide;
+    }
+    else {
+        sourceSide = sourceBounds.right <= targetBounds.left ? 1 : -1;
+        targetSide = -sourceSide;
     }
 
     let startX = sourceBounds.left;
@@ -43,7 +46,9 @@ export function createPointerRoute(sourceBounds, targetBounds, sourceY, targetY,
     let firstControlX;
     if (isSelfConnection || windowsOverlapHorizontally) {
         const outsideDistance = Math.max(44, Math.min(160, Math.abs(verticalDistance) * 0.2));
-        firstControlX = Math.max(sourceBounds.right, targetBounds.right) + outsideDistance;
+        firstControlX = sourceSide === -1
+            ? Math.min(sourceBounds.left, targetBounds.left) - outsideDistance
+            : Math.max(sourceBounds.right, targetBounds.right) + outsideDistance;
     }
     else {
         const sourceControlDistance = Math.max(32, Math.min(160, Math.abs(horizontalDistance) * 0.5));
