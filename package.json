@@ -2,7 +2,9 @@
   "name": "c-memory-visualizer",
   "displayName": "C Memory Visualizer",
   "description": "Visualize the memory layout of C variables, inspect heap allocations, and follow pointers as you debug.",
-  "version": "0.0.1",
+  "publisher": "The-Pequod",
+  "version": "0.1.0",
+  "icon": "docs/images/harpoon_icon.png",
   "repository": {
     "type": "git",
     "url": "https://github.com/The-Pequod/c-memory-visualizer.git"
